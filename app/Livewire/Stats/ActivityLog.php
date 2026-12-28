@@ -70,6 +70,7 @@ class ActivityLog extends Component
             'OPTION_EXERCISE'                 => 'bg-purple text-white',
             'CASH_SETTLEMENT'                 => 'bg-info text-dark',
             'STOCK_SPLIT'                     => 'bg-dark text-white',
+            'STOCK_MERGER'                    => 'bg-dark text-white',
             default                           => 'bg-light text-dark border',
         };
     }
@@ -127,6 +128,11 @@ class ActivityLog extends Component
             'CASH_SETTLEMENT'   => "Cash Settlement: {$symbol}{$optDetail}",
             // --- Split & Reversal ---
             'STOCK_SPLIT'       => "Aktien-Split: {$symbol} ({$sign}{$qtyFmt})",
+            // Übernahme gegen Aktien: Bestand auf das neue Papier umgebucht, netcash = Barausgleich
+            'STOCK_MERGER'      => "Übernahme → {$symbol} ({$sign}{$qtyFmt} Aktien)"
+                . ((float) $entry->netcash != 0
+                    ? ', Barausgleich ' . number_format((float) $entry->netcash, 2, ',', '.')
+                    : ''),
             'TRADE_REVERSAL_OPEN' => match ($entry->assetCategory) {
                 'STK' => $dir === 'SELL'
                     ? "Reversal → Short {$qtyFmt} - {$symbol}{$priceDesc}"
